@@ -1,0 +1,1 @@
+D:\Go\hello_beego\hello/views/user/show.tpl
