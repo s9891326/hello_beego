@@ -3,13 +3,15 @@ package controllers
 import (
 	"errors"
 	"hello/models"
+	"html/template"
 	"strings"
+	"time"
 
 	"github.com/beego/beego/v2/core/logs"
 	beego "github.com/beego/beego/v2/server/web"
 )
 
-// UserController operations for User
+// MyUserController operations for User
 type MyUserController struct {
 	beego.Controller
 }
@@ -79,4 +81,54 @@ func (c *MyUserController) GetAll() {
 		c.Data["object_list"] = l
 	}
 	c.TplName = "user/index.tpl"
+}
+
+func (c *MyUserController) Prepare() {
+	c.EnableXSRF = false
+}
+
+// GetAddForm ...
+func (c *MyUserController) GetAddForm() {
+	c.Data["xsrfdata"] = template.HTML(c.XSRFFormHTML()) // 加入 xsrfdata
+	c.Data["Form"] = &models.User{}
+	c.TplName = "user/create.tpl"
+}
+
+// PostAddForm ...
+func (c *MyUserController) PostAddForm() {
+	c.TplName = "user/create.tpl"
+	c.Data["has_error"] = false
+
+	// parse form parameters
+	var birthday time.Time
+	name := c.GetString("name")
+	gender := c.GetString("gender")
+	t, err := time.Parse("2006-01-02", c.GetString("birthday"))
+	if err != nil {
+		c.Data["error"] = err.Error()
+		c.Data["has_error"] = true
+		birthday = time.Time{}
+		return
+	}
+	birthday = t
+
+	if !c.CheckXSRFCookie() {
+		c.Data["error"] = "XSRF token missing or incorrect."
+		c.Data["has_error"] = true
+		return
+	}
+
+	// process insert object
+	id, err := models.AddUser(&models.User{
+		Name:     name,
+		Gender:   gender,
+		Birthday: birthday,
+	})
+	if err != nil {
+		c.Data["error"] = err.Error()
+		c.Data["has_error"] = true
+		return
+	}
+	c.Data["id"] = id
+	c.Ctx.Redirect(302, "/myuser/")
 }

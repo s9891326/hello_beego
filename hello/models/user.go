@@ -10,10 +10,10 @@ import (
 )
 
 type User struct {
-	Id       int64     `orm:"auto"`
-	Name     string    `orm:"size(128)"`
-	Gender   string    `orm:"size(128)"`
-	Birthday time.Time `orm:"type(datetime)"`
+	Id       int64     `orm:"auto" form:"-"`
+	Name     string    `orm:"size(128)" form:"name"`
+	Gender   string    `orm:"size(128)" form:"gender"`
+	Birthday time.Time `orm:"type(datetime)" form:"birthday,date"`
 }
 
 func (User) TableName() string {
